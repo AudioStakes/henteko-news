@@ -4,7 +4,7 @@
 
 ## ローカルで動かす
 
-Node.js **24.18.0（24系LTS）**とnpmを使います。
+Node.js **24.22.1（24系LTS）**とnpmを使います。
 `.nvmrc` と `.tool-versions` でバージョンを揃え、`engine-strict` で非対応環境のインストールを拒否します。
 
 ```sh
@@ -138,7 +138,7 @@ npm run preview
 Web Speech APIだけを使う場合、モデルは不要です。
 ONNX Runtimeのファイルは `predev` / `prebuild` が自動配置しますが、標準の読み上げ時にモデルを取得することはありません。
 
-Netlifyのビルド設定は、ビルドコマンドを `npm run validate`、公開ディレクトリを `dist`、Node.jsを24.18.0にします。
+Netlifyのビルド設定は、ビルドコマンドを `npm run validate`、公開ディレクトリを `dist`、Node.jsを24.22.1にします。
 既存の公開先は [henteko-news.netlify.app](https://henteko-news.netlify.app/) です。
 現在はドメイン直下への配布をサポートします。
 サブディレクトリへの配布には、画像、音声、Service Worker、manifestの絶対パス対応が必要です。

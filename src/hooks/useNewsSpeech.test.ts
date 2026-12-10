@@ -13,6 +13,7 @@ const mockCancel = vi.fn();
 
 let mockIsSupported = true;
 let mockIsSpeaking = false;
+let mockIsBackendReady: boolean | null = true;
 
 vi.mock("../utils/analytics", () => ({
   ANALYTICS_EVENT_NAMES: {
@@ -28,13 +29,14 @@ vi.mock("../utils/analytics", () => ({
   trackError: mockTrackError,
 }));
 
-vi.mock("./useSpeech", () => ({
-  useSpeech: () => ({
+vi.mock("./useWebSpeech", () => ({
+  useWebSpeech: () => ({
     speak: mockSpeak,
     warmup: mockWarmup,
     cancel: mockCancel,
     isSupported: mockIsSupported,
     isSpeaking: mockIsSpeaking,
+    isBackendReady: mockIsBackendReady,
   }),
 }));
 
@@ -53,6 +55,7 @@ describe("useNewsSpeech", () => {
     mockCancel.mockReset();
     mockIsSupported = true;
     mockIsSpeaking = false;
+    mockIsBackendReady = true;
     mockTrackEvent.mockReset();
     mockTrackError.mockReset();
   });
@@ -161,6 +164,14 @@ describe("useNewsSpeech", () => {
     const { result } = renderHook(() => useNewsSpeech());
 
     expect(result.current.speechAvailability).toBe("unsupported");
+  });
+
+  it("exposes speechAvailability as unsupported when the speech backend is unavailable", () => {
+    mockIsBackendReady = false;
+    const { result } = renderHook(() => useNewsSpeech());
+
+    expect(result.current.speechAvailability).toBe("unsupported");
+    expect(result.current.isSupported).toBe(false);
   });
 
   it("exposes speechAvailability as speaking while currently speaking", () => {

@@ -1,23 +1,14 @@
-type TensorDType = "float32" | "int64";
-type Session = { run: (feeds: Record<string, unknown>) => Promise<Record<string, OrtTensor>> };
-type SessionOptions = Record<string, unknown>;
-type OrtTensor = { data: unknown; dims: number[] };
+import * as ort from "onnxruntime-web/webgpu";
 
-type OrtNamespace = {
-  Tensor: new (dtype: TensorDType, data: Float32Array | BigInt64Array, dims: number[]) => OrtTensor;
-  InferenceSession: { create: (path: string, options?: SessionOptions) => Promise<Session> };
-};
+type SessionOptions = Parameters<(typeof ort.InferenceSession)["create"]>[1];
+type OrtTensor = InstanceType<typeof ort.Tensor>;
+
+ort.env.wasm.wasmPaths = "/node_modules/onnxruntime-web/dist/";
 
 type Cfgs = {
   ae: { sample_rate: number; base_chunk_size: number };
   ttl: { chunk_compress_factor: number; latent_dim: number };
 };
-
-function getOrt(): OrtNamespace {
-  const ort = (window as unknown as { ort?: OrtNamespace }).ort;
-  if (!ort) throw new Error("onnxruntime-web is not loaded");
-  return ort;
-}
 
 export type WavData = Float32Array | number[];
 export type Style = { ttl: OrtTensor; dp: OrtTensor };
@@ -62,7 +53,6 @@ export function writeWavFile(samples: WavData, sampleRate: number) {
 }
 
 export async function loadVoiceStyle(paths: string[]): Promise<Style> {
-  const ort = getOrt();
   const styles = await Promise.all(paths.map((p) => fetch(p).then((r) => r.json())));
   const ttlDims = styles[0].style_ttl.dims as number[];
   const dpDims = styles[0].style_dp.dims as number[];
@@ -79,7 +69,6 @@ export async function loadVoiceStyle(paths: string[]): Promise<Style> {
 }
 
 export async function loadTextToSpeech(onnxDir: string) {
-  const ort = getOrt();
   const cfgs = (await fetch(`${onnxDir}/tts.json`).then((r) => r.json())) as Cfgs;
   const indexer = await fetch(`${onnxDir}/unicode_indexer.json`).then((r) => r.json());
   const options: SessionOptions = { executionProviders: ["webgpu", "wasm"] };

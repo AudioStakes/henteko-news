@@ -7,14 +7,18 @@ import {
 type SpeakOptions = {
   rate: number;
   pitch: number;
+  voiceStylePath?: string;
+  tailSilenceMs?: number;
   onEnd?: () => void;
   onError?: (reason: "timeout" | "error") => void;
+  singleUtterance?: boolean;
 };
 
 const START_WATCHDOG_TIMEOUT_MS = 1500;
 const speechWarmupState = { warmed: false };
 
-function splitSpeechText(text: string) {
+function splitSpeechText(text: string, singleUtterance = false) {
+  if (singleUtterance) return [text.trim()].filter(Boolean);
   return text
     .split(/[、。！!？?]/)
     .map((part) => part.trim())
@@ -23,9 +27,12 @@ function splitSpeechText(text: string) {
 
 export function useSpeech() {
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [isBackendReady, setIsBackendReady] = useState<boolean | null>(null);
   const isSpeakingRef = useRef(false);
   const requestIdRef = useRef(0);
   const activeAudioRef = useRef<HTMLAudioElement | null>(null);
+  const activeAudioContextRef = useRef<AudioContext | null>(null);
+  const activeSourceRef = useRef<AudioBufferSourceNode | null>(null);
   const startWatchdogRef = useRef<number | null>(null);
   const activeRevokeRef = useRef<(() => void) | null>(null);
 
@@ -43,6 +50,16 @@ export function useSpeech() {
     if (startWatchdogRef.current !== null) {
       window.clearTimeout(startWatchdogRef.current);
       startWatchdogRef.current = null;
+    }
+    if (activeSourceRef.current) {
+      activeSourceRef.current.onended = null;
+      try {
+        activeSourceRef.current.stop();
+      } catch {
+        // Ignore already-stopped sources.
+      }
+      activeSourceRef.current.disconnect();
+      activeSourceRef.current = null;
     }
     if (activeAudioRef.current) {
       activeAudioRef.current.onended = null;
@@ -73,13 +90,61 @@ export function useSpeech() {
   const warmup = useCallback(() => {
     if (!isSupported || speechWarmupState.warmed) return;
     speechWarmupState.warmed = true;
-    void preloadSupertonic();
+    void Promise.resolve(preloadSupertonic())
+      .then((ready) => {
+        setIsBackendReady(ready);
+      })
+      .catch(() => {
+        setIsBackendReady(false);
+      });
   }, [isSupported]);
+
+  const getAudioContext = useCallback(() => {
+    if (activeAudioContextRef.current) return activeAudioContextRef.current;
+    if (typeof window.AudioContext === "undefined") return null;
+    activeAudioContextRef.current = new window.AudioContext();
+    return activeAudioContextRef.current;
+  }, []);
+
+  const playThroughAudioContext = useCallback(
+    async (
+      samples: number[] | Float32Array,
+      sampleRate: number,
+      requestId: number,
+      onEnd: () => void,
+    ) => {
+      const audioContext = getAudioContext();
+      if (!audioContext) return false;
+
+      try {
+        await audioContext.resume();
+      } catch {
+        // Ignore resume failures and fall back to the normal error path.
+      }
+
+      const pcm = samples instanceof Float32Array ? samples : Float32Array.from(samples);
+      const buffer = audioContext.createBuffer(1, pcm.length, sampleRate);
+      buffer.copyToChannel(Float32Array.from(pcm), 0);
+
+      const source = audioContext.createBufferSource();
+      source.buffer = buffer;
+      source.connect(audioContext.destination);
+      source.onended = () => {
+        if (requestId !== requestIdRef.current) return;
+        cleanupPlayback();
+        void onEnd();
+      };
+      activeSourceRef.current = source;
+      source.start();
+      return true;
+    },
+    [cleanupPlayback, getAudioContext],
+  );
 
   const speak = useCallback(
     (text: string, options: SpeakOptions) => {
-      if (!isSupported || isSpeakingRef.current) return false;
-      const parts = splitSpeechText(text);
+      if (!isSupported || isSpeakingRef.current || isBackendReady === false) return false;
+      const parts = splitSpeechText(text, options.singleUtterance);
       if (parts.length === 0) return false;
 
       requestIdRef.current += 1;
@@ -96,6 +161,18 @@ export function useSpeech() {
         }
 
         try {
+          const audioContext = getAudioContext();
+          if (audioContext) {
+            void audioContext.resume();
+          }
+          const ready = await Promise.resolve(preloadSupertonic());
+          setIsBackendReady(ready);
+          if (!ready) {
+            cleanupPlayback();
+            setSpeaking(false);
+            return;
+          }
+
           cleanupPlayback();
           if (startWatchdogRef.current !== null) window.clearTimeout(startWatchdogRef.current);
           startWatchdogRef.current = window.setTimeout(() => {
@@ -108,6 +185,8 @@ export function useSpeech() {
           const result = await synthesizeSupertonicSpeech({
             text: parts[index],
             speed: options.rate,
+            voiceStylePath: options.voiceStylePath,
+            tailSilenceMs: options.tailSilenceMs,
           });
           if (requestId !== requestIdRef.current) {
             result.revoke();
@@ -118,23 +197,32 @@ export function useSpeech() {
             startWatchdogRef.current = null;
           }
 
-          const audio = new Audio(result.url);
-          activeAudioRef.current = audio;
           activeRevokeRef.current = result.revoke;
+          const played = await playThroughAudioContext(
+            result.wav,
+            result.sampleRate,
+            requestId,
+            () => playPart(index + 1),
+          );
 
-          audio.onended = () => {
-            if (requestId !== requestIdRef.current) return;
-            cleanupPlayback();
-            void playPart(index + 1);
-          };
-          audio.onerror = () => {
-            if (requestId !== requestIdRef.current) return;
-            cleanupPlayback();
-            setSpeaking(false);
-            options.onError?.("error");
-          };
+          if (!played) {
+            const audio = new Audio(result.url);
+            activeAudioRef.current = audio;
 
-          await audio.play();
+            audio.onended = () => {
+              if (requestId !== requestIdRef.current) return;
+              cleanupPlayback();
+              void playPart(index + 1);
+            };
+            audio.onerror = () => {
+              if (requestId !== requestIdRef.current) return;
+              cleanupPlayback();
+              setSpeaking(false);
+              options.onError?.("error");
+            };
+
+            await audio.play();
+          }
         } catch {
           if (requestId !== requestIdRef.current) return;
           cleanupPlayback();
@@ -146,8 +234,15 @@ export function useSpeech() {
       void playPart(0);
       return true;
     },
-    [cleanupPlayback, isSupported, setSpeaking],
+    [
+      cleanupPlayback,
+      getAudioContext,
+      isBackendReady,
+      isSupported,
+      playThroughAudioContext,
+      setSpeaking,
+    ],
   );
 
-  return { isSupported, isSpeaking, speak, warmup, cancel };
+  return { isSupported, isSpeaking, isBackendReady, speak, warmup, cancel };
 }

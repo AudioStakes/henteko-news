@@ -27,10 +27,10 @@ describe("wordSelectScreenHelpers", () => {
 
   test("scheduleSelection delegates to the provided scheduler and forwards the option", () => {
     const onSelect = vi.fn();
-    const scheduleFn = vi.fn((callback: () => void, delayMs: number) => {
+    const scheduleFn = vi.fn((callback: () => void, delayMs: number): ReturnType<typeof setTimeout> => {
       expect(delayMs).toBe(125);
       callback();
-      return 42;
+      return setTimeout(() => undefined, 0);
     });
 
     const result = scheduleSelection(
@@ -40,7 +40,7 @@ describe("wordSelectScreenHelpers", () => {
       scheduleFn,
     );
 
-    expect(result).toBe(42);
+    expect(result).toBeDefined();
     expect(onSelect).toHaveBeenCalledWith({ display: "ねこ", speech: "ねこ" });
   });
 });

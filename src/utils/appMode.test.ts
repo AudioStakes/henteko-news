@@ -39,6 +39,7 @@ describe("appMode", () => {
         what: undefined,
         action: undefined,
       },
+      speechMode: "split",
     });
   });
 
@@ -52,6 +53,7 @@ describe("appMode", () => {
         what: undefined,
         action: undefined,
       },
+      speechMode: "split",
     });
   });
 });

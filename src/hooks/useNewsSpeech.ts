@@ -1,10 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
-import { DEFAULT_NEWS_SPEECH_CONFIG } from "../constants/speech";
 import { CATEGORIES } from "../data/words";
 import type { Selections } from "../types/game";
 import { ANALYTICS_EVENT_NAMES, trackError, trackEvent } from "../utils/analytics";
 import { buildNewsLines, toSpeechText } from "../utils/speechText";
-import { useSpeech } from "./useSpeech";
+import { useWebSpeech } from "./useWebSpeech";
 
 export type SpeechAvailability = "ready" | "unsupported" | "speaking" | "error";
 
@@ -20,9 +19,10 @@ function buildSpeechError(reason: "unsupported" | "timeout" | "error") {
   return "よみあげが うまくできませんでした。文字でニュースを読んであそべます。";
 }
 
-export function useNewsSpeech() {
+export function useNewsSpeech({ singleUtterance = false }: { singleUtterance?: boolean } = {}) {
   const [speechError, setSpeechError] = useState("");
-  const { speak, isSupported, isSpeaking, warmup, cancel } = useSpeech();
+  const { speak, isSupported, isSpeaking, isBackendReady, warmup, cancel } = useWebSpeech();
+  const canUseSpeech = isSupported && isBackendReady !== false;
 
   useEffect(() => {
     trackEvent(
@@ -31,24 +31,23 @@ export function useNewsSpeech() {
   }, [isSupported]);
 
   const speechAvailability: SpeechAvailability = useMemo(() => {
-    if (!isSupported) return "unsupported";
+    if (!canUseSpeech) return "unsupported";
     if (isSpeaking) return "speaking";
     if (speechError) return "error";
     return "ready";
-  }, [isSupported, isSpeaking, speechError]);
+  }, [canUseSpeech, isSpeaking, speechError]);
 
   const speakNews = (nextSelections: Selections) => {
     if (buildNewsLines(nextSelections).length !== CATEGORIES.length) return;
 
-    if (!isSupported) {
-      setSpeechError(buildSpeechError("unsupported"));
-      trackEvent(ANALYTICS_EVENT_NAMES.speechUnsupported);
+    if (!canUseSpeech) {
+      if (!isSupported) trackEvent(ANALYTICS_EVENT_NAMES.speechUnsupported);
       return;
     }
 
     setSpeechError("");
     const ok = speak(toSpeechText(nextSelections), {
-      ...DEFAULT_NEWS_SPEECH_CONFIG,
+      singleUtterance,
       onError: (reason) => {
         setSpeechError(buildSpeechError(reason));
         trackError(ANALYTICS_EVENT_NAMES.speechError, { reason });
@@ -64,7 +63,8 @@ export function useNewsSpeech() {
   return {
     speechError,
     setSpeechError,
-    isSupported,
+    isSupported: canUseSpeech,
+    isBackendReady,
     warmup,
     cancel,
     speakNews,

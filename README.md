@@ -26,6 +26,7 @@ npm run dev
 2. 一度オンラインでトップ画面を表示する（Service Worker と静的アセットをキャッシュ）。
 3. ブラウザ DevTools の Network を Offline にして再読み込みする。
 4. アプリが起動し、オフライン通知が表示されることを確認する。
+5. 新しいビルドを開いたときは、`sw.js` の版番号が変わるので古いキャッシュは自動で破棄される。
 
 
 ## Supertonic アセット配置
@@ -36,3 +37,10 @@ npm run dev
 4. 大きいモデルは Git LFS が必要になる場合があります。
 
 このリポジトリでは `useSpeech` が `/supertonic/onnx/` と `/supertonic/voice_styles/` から読み込みます。
+
+## TTS 確認ページ
+
+- `http://localhost:5173/tts-check` で、ランダムに組み立てたニュース文の読み上げを確認できます。
+- 声のパターンは `標準 M1 / やわらかめ / あかるめ / はっきり / あたたかめ` を切り替えられます。
+- 追加の JSON を作るときは `scripts/generate-voice-style-variants.mjs` を使うと、`M1.json` から派生パターンをまとめて生成できます。
+- 直接の `voiceStylePath` 指定もできるので、`public/supertonic/voice_styles/` に置いた任意の JSON を比較できます。

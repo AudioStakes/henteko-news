@@ -16,7 +16,7 @@ export default function App() {
   });
   const pathname = typeof window !== "undefined" ? window.location.pathname : "/";
   const search = typeof window !== "undefined" ? window.location.search : "";
-  const { isWordsAudioCheckRoute, debugSelections } = resolveAppMode(pathname, search);
+  const { isWordsAudioCheckRoute, debugSelections, speechMode } = resolveAppMode(pathname, search);
   const {
     screen,
     currentStep,
@@ -36,7 +36,7 @@ export default function App() {
     speakNews,
     isSpeaking,
     speechAvailability,
-  } = useNewsSpeech();
+  } = useNewsSpeech({ singleUtterance: speechMode === "whole" });
   const effectiveSelections = debugSelections ?? selections;
   const lines = useMemo(() => buildNewsLines(effectiveSelections), [effectiveSelections]);
   const hiyokoImageUrl = useMemo(() => {

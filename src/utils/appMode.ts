@@ -21,8 +21,10 @@ export function getDebugSelections(search: string): Selections | null {
 }
 
 export function resolveAppMode(pathname: string, search: string) {
+  const params = new URLSearchParams(search);
   return {
     isWordsAudioCheckRoute: pathname === "/words-audio-check",
     debugSelections: getDebugSelections(search),
+    speechMode: params.get("speechMode") === "whole" ? "whole" : "split",
   };
 }

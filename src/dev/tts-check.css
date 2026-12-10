@@ -1,0 +1,283 @@
+.tts-page {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: auto;
+  color: #3b1d00;
+  background:
+    radial-gradient(circle at 20% 14%, rgba(255, 255, 255, 0.68), transparent 17%),
+    radial-gradient(circle at 82% 20%, rgba(255, 255, 255, 0.55), transparent 14%),
+    radial-gradient(circle at 50% 106%, rgba(255, 198, 91, 0.3), transparent 35%),
+    linear-gradient(180deg, #fde7b9 0%, #ffe9bf 24%, #f8d98e 100%);
+}
+
+.tts-page__backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.3), transparent 28%),
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.02) 32%,
+      rgba(255, 255, 255, 0.12) 100%
+    );
+  pointer-events: none;
+}
+
+.tts-page__shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100%;
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: clamp(18px, 2.8vh, 28px);
+  padding: clamp(16px, 2.8vw, 28px);
+}
+
+.tts-page__masthead {
+  display: grid;
+  place-items: center;
+  padding-block-start: clamp(4px, 1vh, 12px);
+}
+
+.tts-page__logo {
+  inline-size: min(100%, 720px);
+  max-height: clamp(76px, 14vh, 140px);
+  object-fit: contain;
+}
+
+.tts-page__offline {
+  justify-self: center;
+  padding: 10px 16px;
+  border: 3px solid rgba(110, 62, 0, 0.16);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.88);
+  font-size: clamp(14px, 2.2vw, 18px);
+  font-weight: 800;
+}
+
+.tts-page__main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 24px);
+  align-content: start;
+}
+
+.tts-page__hero,
+.tts-page__story,
+.tts-page__stage,
+.tts-page__settings-card {
+  border-radius: clamp(24px, 3vw, 36px);
+}
+
+.tts-page__hero {
+  display: grid;
+  justify-items: center;
+  gap: clamp(10px, 1.8vw, 16px);
+}
+
+.tts-page__eyebrow {
+  letter-spacing: 0.18em;
+  font-size: clamp(12px, 1.9vw, 16px);
+  font-weight: 900;
+  color: rgba(59, 29, 0, 0.62);
+}
+
+.tts-page__title {
+  font-size: clamp(56px, 8vw, 108px);
+  line-height: 0.92;
+  font-weight: 900;
+  text-align: center;
+  text-shadow: 0 4px 0 rgba(255, 255, 255, 0.42);
+}
+
+.tts-page__status {
+  width: min(100%, 1100px);
+  padding: clamp(16px, 2.2vw, 24px) clamp(18px, 2.6vw, 32px);
+  border: 3px solid rgba(83, 47, 0, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  font-size: clamp(18px, 2.2vw, 28px);
+  line-height: 1.35;
+  text-align: center;
+}
+
+.tts-page__story {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  gap: clamp(14px, 2vw, 24px);
+  align-items: stretch;
+}
+
+.tts-page__preview-panel {
+  min-width: 0;
+  padding: clamp(18px, 2.2vw, 28px);
+  border: 4px solid #f1c33c;
+  border-radius: clamp(28px, 3vw, 40px);
+  background: rgba(255, 255, 255, 0.82);
+  box-shadow: 0 10px 30px rgba(103, 69, 0, 0.1);
+}
+
+.tts-page__section-title {
+  margin-bottom: clamp(10px, 1.2vw, 16px);
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 900;
+}
+
+.tts-page__lines {
+  display: grid;
+  gap: clamp(8px, 1vw, 12px);
+  padding-left: 1.15em;
+}
+
+.tts-page__line {
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1.2;
+  font-weight: 900;
+}
+
+.tts-page__bubble {
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: clamp(20px, 3vw, 34px);
+  border: 7px solid #ffa62f;
+  border-radius: clamp(30px, 3vw, 42px);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 16px 40px rgba(138, 86, 0, 0.16);
+}
+
+.tts-page__bubble-text {
+  font-size: clamp(28px, 4vw, 56px);
+  font-weight: 900;
+  line-height: 1.15;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.tts-page__stage {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(18px, 2vw, 28px);
+  align-items: end;
+}
+
+.tts-page__mascot-wrap {
+  display: grid;
+  place-items: end center;
+  min-height: clamp(180px, 24vw, 320px);
+}
+
+.tts-page__mascot.character {
+  position: static;
+  inset: auto;
+  width: min(100%, 420px);
+  max-height: clamp(180px, 30vw, 380px);
+  object-fit: contain;
+}
+
+.tts-page__controls {
+  display: grid;
+  gap: clamp(10px, 1.4vw, 16px);
+}
+
+.tts-page__button {
+  min-height: clamp(68px, 8vw, 96px);
+  padding: 14px 20px;
+  border-radius: 999px;
+  color: #fff;
+  font-size: clamp(24px, 3vw, 42px);
+  font-weight: 900;
+  line-height: 1;
+  text-align: center;
+  box-shadow:
+    0 12px 0 rgba(140, 85, 0, 0.16),
+    0 18px 28px rgba(140, 85, 0, 0.18);
+}
+
+.tts-page__button--primary {
+  background: linear-gradient(180deg, #ffb04f 0%, #ff8d2d 100%);
+}
+
+.tts-page__button--accent {
+  background: linear-gradient(180deg, #4cb7ff 0%, #2d8ee8 100%);
+}
+
+.tts-page__button--ghost {
+  background: linear-gradient(180deg, #fff 0%, #f1e7d0 100%);
+  color: #4d2d00;
+}
+
+.tts-page__settings {
+  display: grid;
+  justify-items: center;
+}
+
+.tts-page__settings-card {
+  width: min(100%, 1200px);
+  display: grid;
+  gap: clamp(14px, 1.8vw, 18px);
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 4px solid rgba(255, 172, 53, 0.75);
+  background: rgba(255, 255, 255, 0.8);
+  box-shadow: 0 16px 28px rgba(104, 63, 0, 0.12);
+}
+
+.tts-page__field {
+  display: grid;
+  gap: 8px;
+}
+
+.tts-page__label {
+  font-size: clamp(18px, 2vw, 24px);
+  font-weight: 900;
+}
+
+.tts-page__select,
+.tts-page__input {
+  min-height: 68px;
+  width: 100%;
+  padding: 14px 18px;
+  border: 3px solid rgba(83, 47, 0, 0.12);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #3b1d00;
+  font: inherit;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 800;
+}
+
+.tts-page__range {
+  width: 100%;
+  accent-color: var(--color-orange-500);
+}
+
+.tts-page__voice-path {
+  font-size: clamp(14px, 1.8vw, 18px);
+  font-weight: 800;
+  word-break: break-all;
+}
+
+.tts-page__error {
+  width: min(100%, 1200px);
+  justify-self: center;
+}
+
+@media (max-width: 900px) {
+  .tts-page__story,
+  .tts-page__stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tts-page__mascot-wrap {
+    min-height: 0;
+    order: 1;
+  }
+
+  .tts-page__controls {
+    order: 2;
+  }
+}

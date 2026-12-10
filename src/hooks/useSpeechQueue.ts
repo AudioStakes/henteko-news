@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
-import { DEFAULT_NEWS_SPEECH_CONFIG } from "../constants/speech";
-import { useSpeech } from "./useSpeech";
+import { useWebSpeech } from "./useWebSpeech";
 
 type Options = { onComplete?: () => void; onError?: (message: string) => void };
 
@@ -8,7 +7,7 @@ const ERR_UNSUPPORTED = "このブラウザでは よみあげが つかえま�
 const ERR_PLAYBACK = "よみあげが とちゅうで とまりました。もういちど はじめてください。";
 
 export function useSpeechQueue(items: string[], options: Options = {}) {
-  const { speak, cancel, isSupported } = useSpeech();
+  const { speak, cancel, isSupported } = useWebSpeech();
   const [currentIndex, setCurrentIndex] = useState(-1);
   const [isPlaying, setIsPlaying] = useState(false);
   const [error, setError] = useState("");
@@ -55,7 +54,6 @@ export function useSpeechQueue(items: string[], options: Options = {}) {
       }
       setCurrentIndex(idx);
       const ok = speak(items[idx], {
-        ...DEFAULT_NEWS_SPEECH_CONFIG,
         onEnd: () => next(idx + 1),
         onError: () => failQueue(queueId, ERR_PLAYBACK),
       });
